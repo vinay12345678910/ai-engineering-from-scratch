@@ -267,7 +267,7 @@ ${STUDIO ? STUDIO_PANEL : `          <a class="am-btn am-poster" href="anatomy/i
       </div>
       <div class="am-cta">
         <p>Learn to build every part from scratch.</p>
-        <a class="am-btn am-btn--primary" href="/lesson?path=phases%2F14-agent-engineering%2F01-the-agent-loop">Start with the agent loop</a>
+        <a class="am-btn am-btn--primary" href="/learn/agent-engineering/the-agent-loop">Start with the agent loop</a>
         <a class="am-btn" href="catalog.html">Browse the full course</a>
       </div>
     </section>
@@ -300,7 +300,7 @@ ${STUDIO ? STUDIO_PANEL : `          <a class="am-btn am-poster" href="anatomy/i
       });
     })();
   </script>
-  <script src="header.js?v=20261103a" defer></script>
+  <script src="header.js?v=20261118a" defer></script>
   <script>${wrapped.replace(/<\/(script)/gi, "<\\/$1")}</script>
 </body>
 </html>

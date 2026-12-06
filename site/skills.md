@@ -1,6 +1,8 @@
 # Skills · AI Engineering from Scratch
 
-Canonical page: https://aiengineeringfromscratch.com/skills.html
+> For AI agents: the index of this site is [/llms.txt](https://aiengineeringfromscratch.com/llms.txt). Each page listed there is also served as Markdown: append .md to its URL, or send Accept: text/markdown. Search the course at https://aiengineeringfromscratch.com/.well-known/search?q=<question>.
+
+Canonical page: https://aiengineeringfromscratch.com/skills
 
 Install every skill: `npx skills add rohitg00/ai-engineering-from-scratch`. One skill: add `--skill <name>`. Works with Claude, Cursor, Codex, OpenClaw, Hermes, or any agent that reads SKILL.md.
 
@@ -181,7 +183,7 @@ An interactive isometric machine that shows a process step by step. A tested sta
 - Install: `npx skills add rohitg00/ai-engineering-from-scratch --skill isometric-explainer`
 - Source: https://github.com/rohitg00/ai-engineering-from-scratch/blob/main/skills/isometric-explainer/SKILL.md
 
-### write-manual (v1.0.0)
+### write-manual (v1.1.0)
 
 A long manual about one tool at one pinned version, with sources, a table of contents, offline captures of every listing, figures, and an audit.
 

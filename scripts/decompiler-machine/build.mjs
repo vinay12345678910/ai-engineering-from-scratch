@@ -320,7 +320,7 @@ const html = `<!DOCTYPE html>
       </div>
       <div class="dm-cta">
         <p>Build every station from scratch.</p>
-        <a class="dm-btn dm-btn--primary" href="/lesson?path=phases%2F13-tools-and-protocols%2F32-program-anatomy-elf-from-scratch">Start with the ELF reader</a>
+        <a class="dm-btn dm-btn--primary" href="/learn/tools-and-protocols/program-anatomy-elf-from-scratch">Start with the ELF reader</a>
         <a class="dm-btn" href="manual-reverse-engineering-101.html">Read the RE 101 manual</a>
       </div>
     </section>
@@ -353,7 +353,7 @@ const html = `<!DOCTYPE html>
       });
     })();
   </script>
-  <script src="header.js?v=20261103a" defer></script>
+  <script src="header.js?v=20261118a" defer></script>
   <script>${wrapped.replace(/<\/(script)/gi, "<\\/$1")}</script>
 </body>
 </html>

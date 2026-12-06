@@ -1014,7 +1014,7 @@
 
   <script src="data.js?v=20260821c"></script>
   <script src="progress.js?v=20260822a"></script>
-  <script src="header.js?v=20261103a" defer></script>
+  <script src="header.js?v=20261118a" defer></script>
   <script src="cmdpalette.js?v=20261103a" defer></script>
   <script>
     (function () {
@@ -1325,7 +1325,7 @@
             var rawUrl = text(resource.url || resource.href);
             var lessonMatch = !sourceKind && rawUrl.match(/(?:^|\.\.\/|\/)(phases\/[^/?#]+\/[^/?#]+)/);
             var url = lessonMatch
-              ? 'lesson?path=' + encodeURIComponent(lessonMatch[1])
+              ? window.AIFSLessonUrl(lessonMatch[1])
               : safeUrl(rawUrl);
             if (!resourceLabel || !url) return;
             var external = false;
