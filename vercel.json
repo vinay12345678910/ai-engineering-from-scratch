@@ -60,7 +60,7 @@
           "value": "(?i)(^|.*,)\\s*text/markdown\\s*(;\\s*([^q;,\\s][^;,]*|q\\s*=\\s*(1(\\.0*)?|0?\\.\\d*[1-9]\\d*)\\s*))*(,.*)?$"
         }
       ],
-      "dest": "/agent-pages/index.md"
+      "dest": "/api/markdown?path=/"
     },
     {
       "src": "/practice",
@@ -71,7 +71,10 @@
           "value": "(?i)(^|.*,)\\s*text/markdown\\s*(;\\s*([^q;,\\s][^;,]*|q\\s*=\\s*(1(\\.0*)?|0?\\.\\d*[1-9]\\d*)\\s*))*(,.*)?$"
         }
       ],
-      "dest": "/agent-pages/practice/index.md"
+      "dest": "/agent-pages/practice/index.md",
+      "headers": {
+        "Vary": "Accept, Accept-Encoding"
+      }
     },
     {
       "src": "/interviews",
@@ -82,7 +85,10 @@
           "value": "(?i)(^|.*,)\\s*text/markdown\\s*(;\\s*([^q;,\\s][^;,]*|q\\s*=\\s*(1(\\.0*)?|0?\\.\\d*[1-9]\\d*)\\s*))*(,.*)?$"
         }
       ],
-      "dest": "/agent-pages/interviews/index.md"
+      "dest": "/agent-pages/interviews/index.md",
+      "headers": {
+        "Vary": "Accept, Accept-Encoding"
+      }
     },
     {
       "src": "/cheatsheets",
@@ -93,7 +99,10 @@
           "value": "(?i)(^|.*,)\\s*text/markdown\\s*(;\\s*([^q;,\\s][^;,]*|q\\s*=\\s*(1(\\.0*)?|0?\\.\\d*[1-9]\\d*)\\s*))*(,.*)?$"
         }
       ],
-      "dest": "/agent-pages/cheatsheets/index.md"
+      "dest": "/agent-pages/cheatsheets/index.md",
+      "headers": {
+        "Vary": "Accept, Accept-Encoding"
+      }
     }
   ],
   "rewrites": [
@@ -111,7 +120,7 @@
     },
     {
       "source": "/project",
-      "destination": "/api/not-found"
+      "destination": "/api/page-not-found"
     },
     {
       "source": "/about",
@@ -503,6 +512,17 @@
         {
           "type": "header",
           "key": "accept",
+          "value": "(?i)(^|.*,)\\s*application/(problem\\+)?json\\s*(;\\s*([^q;,\\s][^;,]*|q\\s*=\\s*(1(\\.0*)?|0?\\.\\d*[1-9]\\d*)\\s*))*(,.*)?$"
+        }
+      ],
+      "destination": "/api/v1"
+    },
+    {
+      "source": "/api",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept",
           "value": "(?i)(^|.*,)\\s*text/markdown\\s*(;\\s*([^q;,\\s][^;,]*|q\\s*=\\s*(1(\\.0*)?|0?\\.\\d*[1-9]\\d*)\\s*))*(,.*)?$"
         }
       ],
@@ -541,6 +561,17 @@
     {
       "source": "/projects/:id([a-z0-9-]+)",
       "destination": "/hubs/project/:id.html"
+    },
+    {
+      "source": "/free-credits",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept",
+          "value": "(?i)(^|.*,)\\s*text/markdown\\s*(;\\s*([^q;,\\s][^;,]*|q\\s*=\\s*(1(\\.0*)?|0?\\.\\d*[1-9]\\d*)\\s*))*(,.*)?$"
+        }
+      ],
+      "destination": "/agent-pages/free-credits/index.md"
     },
     {
       "source": "/compare",
@@ -585,6 +616,10 @@
         }
       ],
       "destination": "/agent-pages/how-to/:page.md"
+    },
+    {
+      "source": "/free-credits",
+      "destination": "/hubs/index/free-credits.html"
     },
     {
       "source": "/compare",
@@ -639,6 +674,10 @@
     {
       "source": "/.well-known/mcp.json",
       "destination": "/server.json"
+    },
+    {
+      "source": "/.well-known/ard.json",
+      "destination": "/ard.json"
     },
     {
       "source": "/.well-known/search",
@@ -723,7 +762,7 @@
       "destination": "/api/blogs?format=md"
     },
     {
-      "source": "/:index(practice|interviews|cheatsheets|compare|how-to).md",
+      "source": "/:index(practice|interviews|cheatsheets|compare|how-to|free-credits).md",
       "destination": "/agent-pages/:index/index.md"
     },
     {
@@ -748,7 +787,29 @@
     },
     {
       "source": "/api/:missing*",
-      "destination": "/api/not-found?api=1"
+      "destination": "/api/not-found"
+    },
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept",
+          "value": "(?i)(^|.*,)\\s*text/markdown\\s*(;\\s*([^q;,\\s][^;,]*|q\\s*=\\s*(1(\\.0*)?|0?\\.\\d*[1-9]\\d*)\\s*))*(,.*)?$"
+        }
+      ],
+      "destination": "/api/page-not-found"
+    },
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept",
+          "value": "(?i)(^|.*,)\\s*application/(problem\\+)?json\\s*(;\\s*([^q;,\\s][^;,]*|q\\s*=\\s*(1(\\.0*)?|0?\\.\\d*[1-9]\\d*)\\s*))*(,.*)?$"
+        }
+      ],
+      "destination": "/api/page-not-found"
     }
   ],
   "headers": [
@@ -1072,7 +1133,7 @@
       ]
     },
     {
-      "source": "/(compare|how-to)",
+      "source": "/(compare|how-to|free-credits)",
       "headers": [
         {
           "key": "Cache-Control",
@@ -1184,7 +1245,7 @@
       ]
     },
     {
-      "source": "/agent-pages/(compare|how-to)/:path*",
+      "source": "/agent-pages/(compare|how-to|free-credits)/:path*",
       "headers": [
         {
           "key": "Content-Type",
@@ -1251,6 +1312,23 @@
       ]
     },
     {
+      "source": "/(ard\\.json|\\.well-known/ard\\.json)",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/json; charset=utf-8"
+        },
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    },
+    {
       "source": "/.well-known/(agent-skills|skills)/(.*)",
       "headers": [
         {
@@ -1288,6 +1366,9 @@
       "excludeFiles": "site/**/*.js"
     },
     "api/not-found.js": {
+      "maxDuration": 10
+    },
+    "api/page-not-found.js": {
       "maxDuration": 10,
       "includeFiles": "site/404.html"
     },
@@ -1310,6 +1391,9 @@
     "api/blogs.js": {
       "maxDuration": 10,
       "includeFiles": "site/blogs.html"
+    },
+    "api/v1/index.js": {
+      "maxDuration": 10
     }
   },
   "trailingSlash": false,
@@ -1415,6 +1499,11 @@
     {
       "source": "/hubs/index/:page(compare|how-to).html",
       "destination": "/:page",
+      "permanent": true
+    },
+    {
+      "source": "/hubs/index/free-credits.html",
+      "destination": "/free-credits",
       "permanent": true
     },
     {

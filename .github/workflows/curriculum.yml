@@ -38,6 +38,11 @@ on:
       - "scripts/test_function_bundles.js"
       - "scripts/test_skill_artifact_bundles.py"
       - "scripts/test_translate_workflow.py"
+      - "scripts/test_issue_templates.py"
+      - ".github/ISSUE_TEMPLATE/**"
+      - ".github/PULL_REQUEST_TEMPLATE.md"
+      - ".github/PULL_REQUEST_TEMPLATE/**"
+      - "landscape/categories.json"
       - "scripts/translate_matrix.py"
       - "scripts/translation_freshness.py"
       - "scripts/translate_lessons.py"
@@ -61,11 +66,13 @@ on:
       - "ROADMAP.md"
       - "glossary/**"
       - "compare/**"
+      - "credits/**"
       - "site/build.js"
       - "site/**"
       - "scripts/agent-machine/**"
       - "scripts/decompiler-machine/**"
       - "scripts/gpu-machine/**"
+      - "scripts/machine-import/**"
       - "api/**"
       - "lib/**"
       - "scripts/test_agent_api.js"
@@ -113,6 +120,11 @@ on:
       - "scripts/test_function_bundles.js"
       - "scripts/test_skill_artifact_bundles.py"
       - "scripts/test_translate_workflow.py"
+      - "scripts/test_issue_templates.py"
+      - ".github/ISSUE_TEMPLATE/**"
+      - ".github/PULL_REQUEST_TEMPLATE.md"
+      - ".github/PULL_REQUEST_TEMPLATE/**"
+      - "landscape/categories.json"
       - "scripts/translate_matrix.py"
       - "scripts/translation_freshness.py"
       - "scripts/translate_lessons.py"
@@ -136,11 +148,13 @@ on:
       - "ROADMAP.md"
       - "glossary/**"
       - "compare/**"
+      - "credits/**"
       - "site/build.js"
       - "site/**"
       - "scripts/agent-machine/**"
       - "scripts/decompiler-machine/**"
       - "scripts/gpu-machine/**"
+      - "scripts/machine-import/**"
       - "api/**"
       - "lib/**"
       - "scripts/test_agent_api.js"
@@ -180,6 +194,8 @@ jobs:
         run: python3 scripts/test_check_mcpa_wire.py
       - name: external link-checker extraction tests
         run: python3 -m unittest scripts.test_link_check
+      - name: issue forms, PR templates and the links that open them
+        run: python3 scripts/test_issue_templates.py
       - name: MCPA lesson transcripts match the 2026-07-28 wire shape
         run: python3 scripts/check_mcpa_wire.py
       - name: skill artifact bundles install without losing companion files
@@ -214,6 +230,8 @@ jobs:
         run: node --test site/test_decompiler_machine.js
       - name: GPU machine simulation and page stay in sync
         run: node --test site/test_gpu_machine.js
+      - name: machine trace and benchmark import parses safely
+        run: node --test site/test_machine_import.js
       - name: lesson highlights re-anchor and survive storage faults
         run: node --test site/test_highlights.js site/test_highlights_store.js
       - name: my highlights page filters, exports, and stays local
@@ -228,6 +246,8 @@ jobs:
         run: node --test site/test_code_render.js site/test_lesson_code.js
       - name: llms.txt keeps one discovery section after the summary
         run: node --test site/test_build_agents.js
+      - name: WebMCP tools register only when the browser exposes a model context
+        run: node --test site/test_webmcp.js
       - name: build the static site
         run: node site/build.js && node site/build-projects.js --strict && node site/build-agents.js && node site/build-agents.js && node site/build-manuals.js && node site/build-search.js && test "$(grep -c '^## API and MCP$' site/llms.txt)" = 1
       - name: deployment bundles stay small and preserve runtime assets
@@ -254,6 +274,8 @@ jobs:
         run: node --test site/test_clean_urls.js
       - name: comparison and how-to pages follow their contract and link to real pages
         run: node --test site/test_compare.js && node site/build-compare.js --check
+      - name: the free credits page lists only checked programs with clean links
+        run: node site/build-credits.js --check && node --test site/test_credits.js
       - name: every sitemap lists only canonical clean URLs
         run: node --test site/test_sitemap_urls.js
       - name: synced writing keeps full articles and canonical metadata
@@ -264,6 +286,8 @@ jobs:
         run: node --test site/test_placement.js site/test_next_step.js
       - name: sponsor placement preserves approved artwork and ownership
         run: node --test site/test_sponsors.js
+      - name: homepage proof numbers, agent tiles, and sponsor slots come from their sources
+        run: node --test site/test_home_proof.js
       - name: site chrome translations cover every CI language and match the pages
         run: node --test site/test_ui_i18n.js
       - name: quiz answer positions are de-biased
