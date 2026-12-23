@@ -173,19 +173,31 @@ FENCE_RE = re.compile(r"^(`{3,}|~{3,})(.*)$")
 
 def _nllb_pipe(tgt):
     if tgt not in _NLLB:
-        from transformers import pipeline  # noqa
-        model = os.environ.get("NLLB_MODEL", "facebook/nllb-200-distilled-600M")
-        _NLLB[tgt] = pipeline(
-            "translation", model=model, src_lang="eng_Latn", tgt_lang=tgt, max_length=512,
-        )
+        from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
+
+        checkpoint = os.environ.get("NLLB_MODEL", "facebook/nllb-200-distilled-600M")
+        tokenizer = AutoTokenizer.from_pretrained(checkpoint, src_lang="eng_Latn")
+        language_id = tokenizer.convert_tokens_to_ids(tgt)
+        if language_id is None or language_id == tokenizer.unk_token_id:
+            raise ValueError(f"Unknown NLLB target language: {tgt}")
+        model = AutoModelForSeq2SeqLM.from_pretrained(checkpoint)
+
+        # Transformers 5 removed the translation pipeline. NLLB selects the
+        # target language with the first generated token.
+        def translate(text):
+            inputs = tokenizer(text, return_tensors="pt", truncation=True, max_length=512)
+            output = model.generate(**inputs, forced_bos_token_id=language_id, max_length=512)
+            return tokenizer.decode(output[0], skip_special_tokens=True)
+
+        _NLLB[tgt] = translate
     return _NLLB[tgt]
 
 
 def _nllb_sentence(pipe, text):
     # NLLB truncates past ~512 tokens; split long fragments by sentence.
     if len(text) <= 400:
-        return pipe(text)[0]["translation_text"]
-    return " ".join(pipe(s)[0]["translation_text"] for s in SENT_SPLIT.split(text) if s.strip())
+        return pipe(text)
+    return " ".join(pipe(s) for s in SENT_SPLIT.split(text) if s.strip())
 
 
 def nllb_translate_doc(src, tgt, translate_fn=None):
