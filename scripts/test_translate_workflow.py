@@ -16,6 +16,7 @@ import tempfile
 import textwrap
 import unittest
 from pathlib import Path
+from unittest.mock import Mock, patch
 
 from build_readme_i18n import render
 from readme_translations import HERO2, TRANSLATIONS
@@ -874,6 +875,32 @@ class TranslateLessonsTest(unittest.TestCase):
         self.translate("zh-TW")
         self.assertTrue(kept.is_file())
         self.assertIn("phases/01-alpha/09-gone/docs/en.md", self.cache("zh-TW"))
+
+
+class NllbGenerationTest(unittest.TestCase):
+    def test_generate_uses_target_language_and_decodes_plain_text(self):
+        sdk = Mock()
+        tokenizer = sdk.AutoTokenizer.from_pretrained.return_value
+        tokenizer.convert_tokens_to_ids.return_value = 42
+        tokenizer.return_value = {"input_ids": [[7, 8]]}
+        tokenizer.decode.return_value = "Bonjour"
+        model = sdk.AutoModelForSeq2SeqLM.from_pretrained.return_value
+        model.generate.return_value = [[2, 42, 9]]
+        with patch.dict(sys.modules, transformers=sdk), patch.dict(translate_lessons._NLLB, clear=True):
+            pipe = translate_lessons._nllb_pipe("fra_Latn")
+            self.assertEqual(translate_lessons._nllb_sentence(pipe, "Hello"), "Bonjour")
+            tokenizer.convert_tokens_to_ids.assert_called_once_with("fra_Latn")
+            model.generate.assert_called_once_with(input_ids=[[7, 8]], forced_bos_token_id=42, max_length=512)
+            tokenizer.decode.assert_called_once_with([2, 42, 9], skip_special_tokens=True)
+
+    def test_unknown_target_fails_before_loading_weights(self):
+        sdk = Mock()
+        tokenizer = sdk.AutoTokenizer.from_pretrained.return_value
+        tokenizer.convert_tokens_to_ids.return_value = tokenizer.unk_token_id
+        with patch.dict(sys.modules, transformers=sdk):
+            with self.assertRaisesRegex(ValueError, "Unknown NLLB target"):
+                translate_lessons._nllb_pipe("invalid")
+            sdk.AutoModelForSeq2SeqLM.from_pretrained.assert_not_called()
 
 
 class NllbWalkerFenceTest(unittest.TestCase):
